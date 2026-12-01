@@ -21,16 +21,15 @@ The Notification module offers:
 dotnet add package Microsoft.Agents.A365.Notifications
 ```
 
+Requires .NET 10. Starting with 3.0.0, the package targets `net10.0` only.
+
 ## Package Structure
 
 - **[Microsoft.Agents.A365.Notifications](./Microsoft.Agents.A365.Notifications/README.md)** - Notification handling framework with event routing, type-safe models, and authentication support
 
 ## Support
 
-For issues, questions, or feedback:
-
-- File issues in the [GitHub Issues](https://github.com/microsoft/Agent365-dotnet/issues) section
-- See the [main documentation](../../README.md) for more information
+For how to file issues and get help, see [SUPPORT.md](../../SUPPORT.md).
 
 ## Contributing
 

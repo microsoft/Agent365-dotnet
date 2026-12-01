@@ -22,11 +22,15 @@ using ToolingUtility = Microsoft.Agents.A365.Tooling.Utils.Utility;
 using Constants = Microsoft.Agents.A365.Tooling.Utils.Constants;
 
 /// <summary>
-/// Service for registering and validating MCP tool servers for Foundry (Persistent Agents) scenarios.
-/// NOTE: Persistent Agents cannot be mutated to add tools after creation. This method therefore
-/// performs discovery + validation and returns the MCP tool definitions and resources that a caller
-/// SHOULD use when creating (or recreating) a PersistentAgent. No agent mutation is attempted here.
+/// Registers the Agent 365 MCP servers configured for an agent with Azure AI Foundry persistent agents.
 /// </summary>
+/// <remarks>
+/// The <c>AddToolServersToAgent</c> methods update an existing persistent agent with an MCP tool definition and an MCP tool
+/// resource, including its headers, for each MCP server found. <c>GetMcpToolDefinitionsAndResourcesAsync</c> returns the same
+/// definitions and resources without updating an agent, for callers that create or update the agent themselves.
+/// Azure AI Foundry calls the MCP servers itself, so the MCP clients used to list the servers' tools are disposed before
+/// these methods return.
+/// </remarks>
 public class McpToolRegistrationService : IMcpToolRegistrationService
 {
     private readonly ILogger<IMcpToolRegistrationService> _logger;
@@ -54,17 +58,27 @@ public class McpToolRegistrationService : IMcpToolRegistrationService
     }
 
     /// <summary>
-    /// Add new MCP servers to the agent by updating the PersistentAgentsClient.
+    /// Updates an Azure AI Foundry persistent agent with the MCP servers configured for it.
     /// </summary>
     /// <param name="agentClient">PersistentAgentsClient instance for the agent.</param>
     /// <param name="agentInstanceId">The ID of the agent instance.</param>
-    /// <param name="userAuthorization">User authorization information.</param>
+    /// <param name="userAuthorization">User authorization information. Not used to acquire tokens by this method.</param>
     /// <param name="turnContext">Turn context for the current request.</param>
-    /// <param name="authToken">Authentication token for MCP server access.</param>
-    /// <exception cref="ArgumentNullException"></exception>
+    /// <param name="authToken">Optional token for MCP server discovery through the tooling gateway.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="agentClient"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Azure.RequestFailedException">Azure AI Foundry rejected the agent update.</exception>
     /// <remarks>
+    /// <para>
     /// Updates the agent's tools and tool resources to the MCP servers found by this call. When no MCP servers are found,
     /// the agent's MCP tools and MCP tool resources, including their headers, are cleared.
+    /// The MCP clients used to list the servers' tools are disposed before this method returns.
+    /// </para>
+    /// <para>
+    /// This method blocks the calling thread until the update completes. MCP servers authenticate only with tokens from the
+    /// <c>BEARER_TOKEN_&lt;SERVERNAME&gt;</c> or <c>BEARER_TOKEN</c> environment variables; servers without one are skipped
+    /// and logged. To acquire tokens through the agentic flow, use
+    /// <see cref="AddToolServersToAgentAsync(PersistentAgentsClient, UserAuthorization, string, ITurnContext, string?)"/>.
+    /// </para>
     /// </remarks>
     public void AddToolServersToAgent(
         PersistentAgentsClient agentClient,
@@ -148,13 +162,33 @@ public class McpToolRegistrationService : IMcpToolRegistrationService
         => GetMcpToolDefinitionsAndResourcesAsync(agentInstanceId, authToken, turnContext, userAuthorization: null, authHandlerName: null);
 
     /// <summary>
-    /// Get MCP tool definitions and resources, optionally using per-audience tokens for V2 servers.
+    /// Gets the MCP tool definitions and tool resources for the MCP servers configured for an agent, optionally using
+    /// per-audience tokens for V2 servers.
     /// </summary>
     /// <param name="agentInstanceId">Agent instance ID.</param>
-    /// <param name="authToken">Shared auth token (V1 fallback).</param>
+    /// <param name="authToken">Token for MCP server discovery through the tooling gateway, and the shared token for V1 servers.</param>
     /// <param name="turnContext">Turn context for the request.</param>
     /// <param name="userAuthorization">When provided together with <paramref name="authHandlerName"/>, enables per-audience token acquisition for V2 servers.</param>
     /// <param name="authHandlerName">Auth handler name used with <paramref name="userAuthorization"/>.</param>
+    /// <returns>
+    /// A tuple with an MCP tool definition for each MCP server whose tools were listed, and tool resources with the
+    /// headers, including the <c>Authorization</c> header, that Azure AI Foundry sends to each server.
+    /// <c>ToolResources</c> is <see langword="null"/> when no MCP servers are found.
+    /// </returns>
+    /// <remarks>
+    /// <para>
+    /// MCP servers authenticate with tokens from the <c>BEARER_TOKEN_&lt;SERVERNAME&gt;</c> or <c>BEARER_TOKEN</c> environment
+    /// variables first, then, when <paramref name="userAuthorization"/> and <paramref name="authHandlerName"/> are supplied,
+    /// with tokens acquired through the agentic flow. Servers whose token can't be acquired, or whose tools can't be listed,
+    /// are skipped and logged.
+    /// </para>
+    /// <para>
+    /// When you update an existing agent with the result, pass tool resources with an empty <c>Mcp</c> list instead of
+    /// <see langword="null"/>: a <see langword="null"/> value is left out of the update request, so the agent keeps the MCP
+    /// resources and headers set by an earlier update. The MCP clients used to list the servers' tools are disposed before
+    /// this method returns.
+    /// </para>
+    /// </remarks>
     public async Task<(IList<MCPToolDefinition> ToolDefinitions, ToolResources? ToolResources)> GetMcpToolDefinitionsAndResourcesAsync(
         string agentInstanceId,
         string authToken,

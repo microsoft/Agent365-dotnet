@@ -1,43 +1,39 @@
-
 # Microsoft Agent 365 Runtime
 
-[![NuGet](https://img.shields.io/nuget/v/Microsoft.Agents.A365.Runtime.svg?label=Core)](https://www.nuget.org/packages/Microsoft.Agents.A365.Runtime/)
-[![NuGet](https://img.shields.io/nuget/v/Microsoft.Agents.A365.Runtime.Extensions.OpenAI.svg?label=OpenAI)](https://www.nuget.org/packages/Microsoft.Agents.A365.Runtime.Extensions.OpenAI/)
-[![NuGet](https://img.shields.io/nuget/v/Microsoft.Agents.A365.Runtime.Extensions.SemanticKernel.svg?label=Semantic%20Kernel)](https://www.nuget.org/packages/Microsoft.Agents.A365.Runtime.Extensions.SemanticKernel/)
+[![NuGet](https://img.shields.io/nuget/v/Microsoft.Agents.A365.Runtime.svg)](https://www.nuget.org/packages/Microsoft.Agents.A365.Runtime/)
 [![Downloads](https://img.shields.io/nuget/dt/Microsoft.Agents.A365.Runtime.svg)](https://www.nuget.org/packages/Microsoft.Agents.A365.Runtime/)
 
-The Microsoft Agent 365 Runtime SDK provides essential runtime utilities and services for building multi-tenant agent applications. This SDK includes ASP.NET Core integration helpers, authorization services, and extensions for popular AI frameworks.
+The Microsoft Agent 365 Runtime SDK provides runtime utilities and services for building multi-tenant agent applications, including ASP.NET Core integration helpers and authorization services. The Microsoft Agent 365 Tooling packages build on it.
 
 ## Overview
 
 The Runtime SDK simplifies building production-ready agent applications by providing:
 
-- Multi-tenant context extraction from HTTP requests
-- Authorization services for agentic operations
+- Multi-tenant context extraction from HTTP requests (`TenantContextHelper`)
+- Agentic user token acquisition for agentic operations (`AgenticAuthenticationService`)
+- Consistent success and failure results (`OperationResult`, `OperationError`)
 - Performance-optimized helper methods
+
+## Requirements
+
+- .NET 10. Starting with 3.0.0, this package targets `net10.0` only, so applications must target `net10.0` or later and run on the .NET 10 runtime.
 
 ## Installation
 
 ```bash
-# Core runtime utilities
 dotnet add package Microsoft.Agents.A365.Runtime
-
 ```
 
-## Package Structure
+## Documentation
 
-The Runtime SDK provides multi-tenant utilities and framework extensions:
+- [Microsoft Agent 365 developer documentation](https://learn.microsoft.com/microsoft-agent-365/developer/)
+- [Release notes](https://github.com/microsoft/Agent365-dotnet/blob/main/CHANGELOG.md)
 
-### Core Package
-
-- **[Microsoft.Agents.A365.Runtime](Core/README.md)** - Core runtime utilities including TenantContextHelper, AgenticAuthorizationService, and Utility methods
+Observability isn't part of this package. The `Microsoft.Agents.A365.Observability.*` packages are retired; see the [Observability migration guide](https://github.com/microsoft/Agent365-dotnet/blob/main/docs/observability-migration.md).
 
 ## Support
 
-For issues, questions, or feedback:
-
-- File issues in the [GitHub Issues](https://github.com/microsoft/Agent365-dotnet/issues) section
-- See the [main documentation](../../README.md) for more information
+For how to file issues and get help, see [SUPPORT.md](https://github.com/microsoft/Agent365-dotnet/blob/main/SUPPORT.md). To report a security vulnerability, follow [SECURITY.md](https://github.com/microsoft/Agent365-dotnet/blob/main/SECURITY.md).
 
 ## Trademarks
 
@@ -45,4 +41,4 @@ For issues, questions, or feedback:
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](../../LICENSE.md) file for details.
+This project is licensed under the MIT License.

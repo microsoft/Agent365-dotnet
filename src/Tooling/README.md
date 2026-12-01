@@ -21,6 +21,8 @@ The Tooling module enables developers to:
 
 ## Installation
 
+Requires .NET 10. Starting with 3.0.0, all Tooling packages target `net10.0` only.
+
 ```bash
 # Core tooling package
 dotnet add package Microsoft.Agents.A365.Tooling
@@ -49,12 +51,19 @@ The Tooling module provides MCP tool server integration through multiple package
 - **[Microsoft.Agents.A365.Tooling.Extensions.AgentFramework](Extensions/AgentFramework/README.md)** - Agent Framework integration returning immutable AIAgent
 - **[Microsoft.Agents.A365.Tooling.Extensions.AzureAIFoundry](Extensions/AzureAIFoundry/README.md)** - Azure AI Foundry Persistent Agents integration
 
+## MCP tool lifetime
+
+Each MCP tool calls its server through an MCP client that sends the request headers, including the `Authorization` token, of the call that created it. Get MCP tools for each turn, don't cache them across turns or identities, and release their MCP clients when the turn ends. Starting with 3.0.0, each extension supports this:
+
+| Extension | Per-turn pattern |
+|---|---|
+| Agent Framework | `await using` the `McpToolSet` returned by `GetMcpToolSetAsync`, and build the turn's agent from it. |
+| Semantic Kernel | Call `AddToolServersToAgentAsync` on a `Kernel.Clone()` copy for the turn, and call `RemoveToolServersAsync` on that copy when the turn ends. |
+| Azure AI Foundry | No action needed: the MCP clients are disposed once the tool definitions and resources are built, because Azure AI Foundry calls the MCP servers itself. |
+
 ## Support
 
-For issues, questions, or feedback:
-
-- File issues in the [GitHub Issues](https://github.com/microsoft/Agent365-dotnet/issues) section
-- See the [main documentation](../../README.md) for more information
+For how to file issues and get help, see [SUPPORT.md](../../SUPPORT.md).
 
 ## Contributing
 

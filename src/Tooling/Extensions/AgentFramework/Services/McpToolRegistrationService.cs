@@ -30,7 +30,7 @@ public class McpToolRegistrationService : IMcpToolRegistrationService
     private readonly IConfiguration _configuration;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="IMcpToolRegistrationService"/> class.
+    /// Initializes a new instance of the <see cref="McpToolRegistrationService"/> class.
     /// </summary>
     /// <param name="logger">Logger instance for logging.</param>
     /// <param name="mcpServerConfigurationService">MCP server configuration service.</param>

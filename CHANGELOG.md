@@ -55,6 +55,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returns the current turn's MCP tools as an `McpToolSet` that enumerates them as `AITool` instances. Dispose it
   when the turn ends (`await using`). `GetMcpToolsAsync` and `AddToolServersToAgent` don't dispose the MCP
   clients they create.
+- **SUPPORT.md** — describes how to file issues, where to get help, and how to report security vulnerabilities.
+
+### Changed
+
+- **Package versions** — Preview packages are versioned `3.0.0-preview.N`, so they sort below the 3.0.0 release.
+- **Documentation** — The package READMEs list the .NET 10 requirement and show the per-turn MCP tool lifetime for
+  each Tooling extension. XML documentation for `GetMcpToolSetAsync`, `McpToolSet`, `RemoveToolServersAsync`, and
+  the changed `AddToolServersToAgent`/`AddToolServersToAgentAsync` methods now lists the exceptions they throw.
 
 ### Fixed
 

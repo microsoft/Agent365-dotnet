@@ -28,6 +28,19 @@ namespace Microsoft.Agents.A365.Tooling.Services
     /// <see cref="Microsoft.Extensions.AI.AITool"/> instances, so it can be added directly to an agent's tool list.
     /// </para>
     /// </remarks>
+    /// <example>
+    /// <code>
+    /// await using McpToolSet toolSet = await configurationService.GetMcpToolSetAsync(
+    ///     agentInstanceId, authToken, tokenProvider, turnContext, toolOptions, cancellationToken);
+    ///
+    /// foreach (var (serverName, tools) in toolSet.ToolsByServer)
+    /// {
+    ///     logger.LogInformation("{Server}: {Count} tools", serverName, tools.Count);
+    /// }
+    ///
+    /// // Use the tools for this turn only. They can't be invoked after the tool set is disposed.
+    /// </code>
+    /// </example>
     public sealed class McpToolSet : IReadOnlyList<McpClientTool>, IAsyncDisposable
     {
         private readonly IReadOnlyList<McpClientTool> _tools;
@@ -78,6 +91,7 @@ namespace Microsoft.Agents.A365.Tooling.Services
         /// </summary>
         /// <param name="index">The zero-based index of the tool.</param>
         /// <returns>The tool at <paramref name="index"/>.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is less than zero, or greater than or equal to <see cref="Count"/>.</exception>
         public McpClientTool this[int index] => _tools[index];
 
         /// <summary>

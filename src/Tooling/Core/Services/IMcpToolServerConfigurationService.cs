@@ -125,16 +125,21 @@ namespace Microsoft.Agents.A365.Tooling.Services
         /// An <see cref="McpToolSet"/> with the configured servers, the tools of each server that responded, and the MCP clients
         /// that serve the tools. Dispose it when the tools are no longer used, for example at the end of the turn.
         /// </returns>
+        /// <exception cref="OperationCanceledException">
+        /// <paramref name="cancellationToken"/> was canceled. The MCP clients that the call created are disposed before the exception is thrown.
+        /// </exception>
         /// <remarks>
         /// <para>
         /// Each tool's MCP client sends the request headers, including the <c>Authorization</c> token, of this call.
         /// Use the tool set for the current turn only, and dispose it when the turn ends. Servers whose tools can't be
-        /// listed are skipped and logged, and their clients are disposed.
+        /// listed are skipped and logged, and their clients are disposed. If the servers can't be discovered, the error is
+        /// logged and an empty tool set is returned.
         /// </para>
         /// <para>
         /// The default implementation returns the tools from
         /// <see cref="EnumerateToolsFromServersAsync(string, string, IMcpTokenProvider, ITurnContext, ToolOptions)"/> in a tool set
-        /// that doesn't dispose their clients. <see cref="McpToolServerConfigurationService"/> returns a tool set that disposes them,
+        /// that doesn't dispose their clients, and doesn't observe <paramref name="cancellationToken"/>.
+        /// <see cref="McpToolServerConfigurationService"/> returns a tool set that disposes them,
         /// without calling <c>EnumerateToolsFromServersAsync</c> or <c>GetMcpClientToolsAsync</c>: a class derived from it that
         /// overrides those methods should also override this one.
         /// </para>
