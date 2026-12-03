@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `GetMcpToolsAsync` and `AddToolServersToAgent` are unchanged; they don't dispose the MCP clients they create
   - The interface method has a default implementation that throws `NotSupportedException`, so other implementations of `IMcpToolRegistrationService` keep working
 
+### Fixed
+- Restoring the extension without a direct reference to `Microsoft.Extensions.AI` no longer fails with `NU1605`. The extension now requires `Microsoft.Extensions.AI` 10.4.0, matching the minimum required by `Microsoft.Agents.AI` 1.1.0.
+
 ## [2.0.0] - 2026-10-20
 
 ### Breaking Changes
