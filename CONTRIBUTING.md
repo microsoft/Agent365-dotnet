@@ -39,11 +39,13 @@ We appreciate any help! There are several ways you can contribute to this projec
 
 ## Development Process
 
-1. Fork the repository and clone it to your local machine.
+1. Fork the repository and clone it to your local machine. Install the .NET 10 SDK; see [Prerequisites](README.md#prerequisites).
 2. Create a new branch for your changes.
 3. Make the necessary changes and ensure the project works as expected.
 4. Commit your changes and push them to your fork.
 5. Open a pull request. Make sure to include a detailed description of what you've changed and why.
+
+For questions about using the SDK, see [SUPPORT.md](SUPPORT.md).
 
 ### Code Reviews
 - After you submit a pull request, the maintainers will review it. If they have any questions or requests for changes, they will provide feedback.

@@ -10,6 +10,8 @@ namespace Microsoft.Agents.A365.Tooling.Handlers
     /// <remarks>
     /// Logs the response status code and headers. Response bodies aren't read, so streaming responses
     /// such as the MCP <c>text/event-stream</c> GET stream are returned to the caller as soon as their headers arrive.
+    /// Request bodies are buffered before they're sent, so they're sent with a <c>Content-Length</c> header instead of
+    /// chunked transfer encoding.
     /// </remarks>
     public class HttpLoggingHandler : DelegatingHandler
     {
@@ -19,6 +21,7 @@ namespace Microsoft.Agents.A365.Tooling.Handlers
         /// Initializes a new instance of the <see cref="HttpLoggingHandler"/> class.
         /// </summary>
         /// <param name="logger">The logger to use for logging HTTP requests and responses.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="logger"/> is <see langword="null"/>.</exception>
         public HttpLoggingHandler(ILogger logger)
         {
             this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
