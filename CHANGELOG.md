@@ -58,6 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Microsoft.Agents.A365.Tooling.Extensions.AgentFramework** — A project that references only this extension
+  can now restore without a `NU1605` downgrade error or a direct reference to `Microsoft.Extensions.AI`.
 - **Microsoft.Agents.A365.Tooling** — Disposing an MCP client no longer waits indefinitely while the server
   keeps its Streamable HTTP GET stream open: `HttpLoggingHandler` no longer reads response bodies, so streaming
   responses are returned as soon as their headers arrive. Request bodies are still buffered and sent with a
