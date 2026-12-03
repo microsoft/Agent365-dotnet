@@ -9,8 +9,10 @@ Azure AI Foundry integration extensions for the Microsoft Agent 365 Tooling SDK.
 
 ## Installation
 
+Replace `VERSION` with the v3 version you want. The `3.0.0-preview.1` package predates the client disposal and empty-resource handling described below.
+
 ```bash
-dotnet add package Microsoft.Agents.A365.Tooling.Extensions.AzureAIFoundry
+dotnet add package Microsoft.Agents.A365.Tooling.Extensions.AzureAIFoundry --version VERSION
 ```
 
 ## Service Registration

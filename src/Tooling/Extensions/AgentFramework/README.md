@@ -8,15 +8,13 @@ Microsoft Agent Framework integration for the Microsoft Agent 365 Tooling SDK. P
 
 ## Installation
 
-```bash
-dotnet add package Microsoft.Agents.A365.Tooling.Extensions.AgentFramework
-```
-
-If restore fails with `NU1605: Detected package downgrade: Microsoft.Extensions.AI`, add a direct reference to `Microsoft.Extensions.AI` 10.4.0 or later, the version that `Microsoft.Agents.AI` requires:
+Replace `VERSION` with the v3 version you want. The `3.0.0-preview.1` package predates the `GetMcpToolSetAsync` example below.
 
 ```bash
-dotnet add package Microsoft.Extensions.AI --version 10.4.0
+dotnet add package Microsoft.Agents.A365.Tooling.Extensions.AgentFramework --version VERSION
 ```
+
+The v3 source references `Microsoft.Extensions.AI` 10.4.0 directly; applications don't need a separate reference. If you're pinned to `2.0.0` or `3.0.0-preview.1` and restore fails with `NU1605`, add a direct `Microsoft.Extensions.AI` 10.4.0 reference as a workaround for those older packages.
 
 ## Key Features
 

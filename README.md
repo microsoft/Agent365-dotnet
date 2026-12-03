@@ -28,11 +28,11 @@ Please help improve the Microsoft Agent 365 SDK and CLI by taking our survey: [A
 
 This project is currently in active development. Packages are published to NuGet as they become available.
 
-Version 3.0.0 is in preview (`3.0.0-preview.N` packages on NuGet). It requires .NET 10, retires the Observability packages, and changes how MCP tool clients are disposed. See [CHANGELOG.md](CHANGELOG.md) for breaking changes and migration steps.
+This branch documents the v3 SDK. It requires .NET 10, retires the Observability packages, and changes how MCP tool clients are disposed. See [CHANGELOG.md](CHANGELOG.md) for breaking changes and migration steps. The per-turn Tooling examples require a build that includes [the MCP lifetime changes](https://github.com/microsoft/Agent365-dotnet/pull/281); the `3.0.0-preview.1` Tooling packages do not include them.
 
 ### Public NuGet feed
 
-The best way to consume this SDK is via our NuGet packages found here: [nuget.org](https://www.nuget.org/packages?q=Microsoft.Agents.A365). All packages begin with **Microsoft.Agents.A365**. Version 3.0.0 ships these packages:
+See [nuget.org](https://www.nuget.org/packages?q=Microsoft.Agents.A365) for published versions. To install a preview, specify its exact version; an unversioned install selects the latest stable package. This repository builds six v3 packages:
 
 | Package | Purpose |
 |---|---|

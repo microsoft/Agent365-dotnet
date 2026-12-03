@@ -8,8 +8,10 @@ Core tooling functionality for MCP (Model Context Protocol) tool server manageme
 
 ## Installation
 
+Replace `VERSION` with the v3 version you want. The `3.0.0-preview.1` package predates the `McpToolSet` example below.
+
 ```bash
-dotnet add package Microsoft.Agents.A365.Tooling
+dotnet add package Microsoft.Agents.A365.Tooling --version VERSION
 ```
 
 Most agents use this package through a framework extension:

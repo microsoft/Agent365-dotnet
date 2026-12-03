@@ -9,8 +9,10 @@ Handles Microsoft Agent 365 notifications in agents built with the Microsoft 365
 
 ## Installation
 
+Replace `VERSION` with a published v3 version, including the suffix for a preview.
+
 ```bash
-dotnet add package Microsoft.Agents.A365.Notifications
+dotnet add package Microsoft.Agents.A365.Notifications --version VERSION
 ```
 
 ## Usage

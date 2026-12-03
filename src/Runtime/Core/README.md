@@ -20,8 +20,10 @@ The Runtime SDK simplifies building production-ready agent applications by provi
 
 ## Installation
 
+Replace `VERSION` with a published v3 version, including the suffix for a preview.
+
 ```bash
-dotnet add package Microsoft.Agents.A365.Runtime
+dotnet add package Microsoft.Agents.A365.Runtime --version VERSION
 ```
 
 ## Documentation

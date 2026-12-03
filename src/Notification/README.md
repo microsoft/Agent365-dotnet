@@ -17,8 +17,10 @@ The Notification module offers:
 
 ## Installation
 
+Replace `VERSION` with a published v3 version, including the suffix for a preview.
+
 ```bash
-dotnet add package Microsoft.Agents.A365.Notifications
+dotnet add package Microsoft.Agents.A365.Notifications --version VERSION
 ```
 
 Requires .NET 10. Starting with 3.0.0, the package targets `net10.0` only.

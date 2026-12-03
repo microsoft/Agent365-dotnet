@@ -87,7 +87,7 @@ In this mode, tokens usually come from the `BEARER_TOKEN_<SERVERNAME>` or `BEARE
 |---|---|
 | No MCP tools are returned | No token was found for the servers. Pass `UserAuthorization` and the auth handler name, or set `BEARER_TOKEN_<SERVERNAME>` / `BEARER_TOKEN`. Servers without a token are skipped and logged as warnings. |
 | `Unable to resolve service for type 'System.Net.Http.IHttpClientFactory'` | Call `services.AddHttpClient()`. |
-| `NU1605: Detected package downgrade: Microsoft.Extensions.AI` during restore | Add a direct reference to `Microsoft.Extensions.AI` 10.4.0 or later, the version that `Microsoft.Agents.AI` requires. |
+| `NU1605: Detected package downgrade: Microsoft.Extensions.AI` with `2.0.0` or `3.0.0-preview.1` | If you must stay on one of those versions, reference `Microsoft.Extensions.AI` 10.4.0 directly. Builds that include the [dependency fix](https://github.com/microsoft/Agent365-dotnet/pull/283) don't require this workaround. |
 | `ToolingManifest.json not found` in the logs | In `Development`, the manifest isn't in the output directory. |
 | A server's tools are missing | Its tools couldn't be listed. The error is logged with the server name and URL, and the other servers' tools are still returned. |
 

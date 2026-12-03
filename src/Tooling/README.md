@@ -21,20 +21,20 @@ The Tooling module enables developers to:
 
 ## Installation
 
-Requires .NET 10. Starting with 3.0.0, all Tooling packages target `net10.0` only.
+All v3 Tooling packages target `net10.0` only. Replace `VERSION` with the v3 version you want. The `3.0.0-preview.1` packages predate the per-turn MCP lifetime changes described below.
 
 ```bash
 # Core tooling package
-dotnet add package Microsoft.Agents.A365.Tooling
+dotnet add package Microsoft.Agents.A365.Tooling --version VERSION
 
 # For Semantic Kernel integration
-dotnet add package Microsoft.Agents.A365.Tooling.Extensions.SemanticKernel
+dotnet add package Microsoft.Agents.A365.Tooling.Extensions.SemanticKernel --version VERSION
 
 # For Agent Framework integration
-dotnet add package Microsoft.Agents.A365.Tooling.Extensions.AgentFramework
+dotnet add package Microsoft.Agents.A365.Tooling.Extensions.AgentFramework --version VERSION
 
 # For Azure AI Foundry integration
-dotnet add package Microsoft.Agents.A365.Tooling.Extensions.AzureAIFoundry
+dotnet add package Microsoft.Agents.A365.Tooling.Extensions.AzureAIFoundry --version VERSION
 ```
 
 ## Package Structure
