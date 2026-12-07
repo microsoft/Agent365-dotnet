@@ -35,8 +35,8 @@ Each MCP tool definition uses the MCP server name without a leading `mcp_` as it
 
 Azure AI Foundry calls the MCP servers itself, using the headers in the agent's MCP tool resources. The extension connects to the MCP servers only to find the ones that respond, and disposes the MCP clients it creates once the tool definitions and resources are built. You don't need to dispose anything.
 
-- Each update replaces the agent's MCP tools and MCP tool resources.
-- When no MCP servers are found, `AddToolServersToAgent` and `AddToolServersToAgentAsync` send an empty MCP resource list (`"tool_resources": { "mcp": [] }`), which clears the MCP resources and headers set by an earlier update.
+- Both update helpers replace the agent's entire tool list with the discovered MCP definitions. They do not keep existing non-MCP tools.
+- When no MCP servers are found, the helpers send `"tools": []` and `"tool_resources": { "mcp": [] }`, clearing all tools and the previous MCP resources and headers.
 - `GetMcpToolDefinitionsAndResourcesAsync` returns `null` tool resources when no MCP servers are found. If you update an existing agent with the result, send an empty MCP resource list instead:
 
 ```csharp
@@ -48,10 +48,12 @@ if (toolResources is null)
     toolResources.Mcp.Clear(); // Sent as "mcp": [] instead of being left out.
 }
 
-await agentClient.Administration.UpdateAgentAsync(agentId, tools: toolDefinitions, toolResources: toolResources);
+// Include every non-MCP tool you want to keep; this example keeps code interpreter.
+List<ToolDefinition> tools = [new CodeInterpreterToolDefinition(), .. toolDefinitions];
+await agentClient.Administration.UpdateAgentAsync(agentId, tools: tools, toolResources: toolResources);
 ```
 
-The MCP tool resources carry the tokens acquired by the call that built them, so update the agent before the runs that use its MCP tools.
+Preserve any resources needed by your non-MCP tools as well. The MCP tool resources carry the tokens acquired by the call that built them, so update the agent before the runs that use its MCP tools.
 
 ## Threat protection
 

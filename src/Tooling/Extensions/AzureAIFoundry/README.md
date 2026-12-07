@@ -21,6 +21,7 @@ dotnet add package Microsoft.Agents.A365.Tooling.Extensions.AzureAIFoundry --ver
 using Microsoft.Agents.A365.Tooling.Extensions.AzureFoundry.Extensions;
 
 // Program.cs
+builder.Services.AddHttpClient();
 builder.Services.AddMcpServices();
 ```
 
@@ -34,7 +35,7 @@ The namespaces of this package are `Microsoft.Agents.A365.Tooling.Extensions.Azu
 
 ### Update the agent with its MCP servers
 
-`AddToolServersToAgentAsync` updates the persistent agent identified by the agentic app ID of the activity's recipient. It sets an MCP tool definition and an MCP tool resource for each MCP server found, including the `Authorization` header that Azure AI Foundry sends to the server:
+`AddToolServersToAgentAsync` updates the persistent agent identified by the agentic app ID of the activity's recipient. Use this helper only if the agent should have **only MCP tools**: it replaces the entire tool list, including any code interpreter, file search, or function tools. For a mixed tool list, [build the definitions yourself](#build-the-definitions-yourself).
 
 ```csharp
 using Azure.AI.Agents.Persistent;
@@ -72,11 +73,11 @@ Use the name of the auth handler that your agent configures for agentic requests
 
 Azure AI Foundry calls the MCP servers itself, using the headers in the agent's MCP tool resources. The extension connects to the MCP servers only to find the ones that respond, so `AddToolServersToAgent`, `AddToolServersToAgentAsync`, and `GetMcpToolDefinitionsAndResourcesAsync` dispose the MCP clients they create once the tool definitions and resources are built. You don't need to dispose anything.
 
-Each update replaces the agent's MCP tools and MCP tool resources. When no MCP servers are found, `AddToolServersToAgent` and `AddToolServersToAgentAsync` send an empty MCP resource list, which clears the MCP resources and headers set by an earlier update. The MCP tool resources carry the tokens acquired by the call that built them, so update the agent before the runs that use its MCP tools.
+When no MCP servers are found, both update helpers send `tools: []` and an empty MCP resource list. This removes all tools and clears earlier MCP resources and headers. The MCP tool resources carry the tokens acquired by the call that built them, so update the agent before the runs that use its MCP tools.
 
 ### Build the definitions yourself
 
-`GetMcpToolDefinitionsAndResourcesAsync` returns the MCP tool definitions and tool resources without updating an agent, for example to create an agent. Its `ToolResources` is `null` when no MCP servers are found. When you update an existing agent with the result, send an empty MCP resource list instead of `null`, because a `null` value is left out of the update request and the agent keeps its earlier MCP resources:
+`GetMcpToolDefinitionsAndResourcesAsync` returns the MCP definitions and resources without changing the agent. Include the non-MCP definitions you want to keep when you call `UpdateAgentAsync` yourself. For example, to keep code interpreter enabled alongside the discovered MCP tools:
 
 ```csharp
 var (toolDefinitions, toolResources) = await _mcpTools.GetMcpToolDefinitionsAndResourcesAsync(agentId, authToken, turnContext);
@@ -87,10 +88,11 @@ if (toolResources is null)
     toolResources.Mcp.Clear(); // Sent as "mcp": [] instead of being left out.
 }
 
-await _agentClient.Administration.UpdateAgentAsync(agentId, tools: toolDefinitions, toolResources: toolResources);
+List<ToolDefinition> tools = [new CodeInterpreterToolDefinition(), .. toolDefinitions];
+await _agentClient.Administration.UpdateAgentAsync(agentId, tools: tools, toolResources: toolResources);
 ```
 
-This overload authenticates MCP servers only with tokens from the `BEARER_TOKEN_<SERVERNAME>` or `BEARER_TOKEN` environment variables. Use `AddToolServersToAgentAsync` to acquire tokens through the agentic flow.
+Keep any resources your non-MCP tools require, such as file search vector stores. If no MCP servers are found, sending an empty MCP resource list clears stale MCP headers; passing `null` omits the update to those resources. The three-argument discovery overload uses `authToken` for the gateway and configuration tokens (`BEARER_TOKEN_<SERVERNAME>` or `BEARER_TOKEN`) for the MCP servers.
 
 ## Authentication
 

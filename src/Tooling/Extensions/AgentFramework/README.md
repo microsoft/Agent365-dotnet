@@ -32,6 +32,7 @@ The v3 source references `Microsoft.Extensions.AI` 10.4.0 directly; applications
 using Microsoft.Agents.A365.Tooling.Extensions.AgentFramework.Extensions;
 
 // Program.cs
+builder.Services.AddHttpClient();
 builder.Services.AddMcpServices();
 ```
 
@@ -90,9 +91,15 @@ Use the name of the auth handler that your agent configures for agentic requests
 
 ### Tools without a lifetime
 
-`AddToolServersToAgent` and `GetMcpToolsAsync` return the same MCP tools without their lifetime: the MCP clients they create aren't disposed. Prefer `GetMcpToolSetAsync` for tools used for one turn.
+Neither `AddToolServersToAgent` nor `GetMcpToolsAsync` disposes the MCP clients it creates. Prefer `GetMcpToolSetAsync` for one turn. When using the Tooling Gateway, `AddToolServersToAgent` needs an explicit discovery token, even if you pass `UserAuthorization` and an auth handler. Acquire it using your application's `IConfiguration`:
 
 ```csharp
+using Microsoft.Agents.A365.Runtime.Authentication;
+using Microsoft.Agents.AI;
+
+var gatewayToken = await AgenticAuthenticationService.GetAgenticUserTokenAsync(
+    UserAuthorization, "agentic", turnContext, configuration);
+
 AIAgent agent = await _mcpTools.AddToolServersToAgent(
     chatClient: _chatClient,
     agentInstructions: "You are a helpful assistant.",
@@ -100,8 +107,10 @@ AIAgent agent = await _mcpTools.AddToolServersToAgent(
     agentUserId: turnContext.Activity.Recipient.AgenticAppId,
     userAuthorization: UserAuthorization,
     authHandlerName: "agentic",
-    turnContext: turnContext);
+    turnContext: turnContext,
+    authToken: gatewayToken);
 
+// GetMcpToolsAsync can acquire the discovery token using these authorization arguments.
 IList<AITool> tools = await _mcpTools.GetMcpToolsAsync(
     agentUserId: turnContext.Activity.Recipient.AgenticAppId,
     userAuthorization: UserAuthorization,
@@ -118,7 +127,9 @@ OperationResult result = await _mcpTools.SendChatHistoryAsync(chatMessages, turn
 
 ## Authentication
 
-MCP servers authenticate with tokens from these sources, in order:
+The gateway discovery token is separate from the tokens used to connect to MCP servers. `GetMcpToolsAsync` and `GetMcpToolSetAsync` can acquire the discovery token when `authToken` is null and both authorization arguments are supplied. `AddToolServersToAgent` does not. In `Development`, discovery reads the local manifest instead of contacting the gateway.
+
+After discovery, MCP servers authenticate with tokens from these sources, in order:
 
 1. The `BEARER_TOKEN_<SERVERNAME>` or `BEARER_TOKEN` environment variables (or other configuration keys with those names), in any environment.
 2. When `UserAuthorization` and `authHandlerName` are supplied, the agentic OBO flow through `AgenticMcpTokenProvider`:

@@ -36,8 +36,8 @@ public interface IMcpToolRegistrationService
     /// <para>
     /// The agent to update is identified by the agentic app ID of the activity's recipient
     /// (<c>turnContext.Activity.Recipient.AgenticAppId</c>).
-    /// Updates the agent's tools and tool resources to the MCP servers found by this call. When no MCP servers are found,
-    /// the agent's MCP tools and MCP tool resources, including their headers, are cleared.
+    /// Replaces the entire tool list, including any non-MCP tools, with the discovered MCP definitions.
+    /// When no MCP servers are found, all tools and the previous MCP resources, including their headers, are cleared.
     /// </para>
     /// <para>
     /// Azure AI Foundry calls the MCP servers itself, using the headers in the agent's MCP tool resources. The MCP clients

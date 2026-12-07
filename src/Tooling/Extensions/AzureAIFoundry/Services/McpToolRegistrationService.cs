@@ -69,8 +69,8 @@ public class McpToolRegistrationService : IMcpToolRegistrationService
     /// <exception cref="Azure.RequestFailedException">Azure AI Foundry rejected the agent update.</exception>
     /// <remarks>
     /// <para>
-    /// Updates the agent's tools and tool resources to the MCP servers found by this call. When no MCP servers are found,
-    /// the agent's MCP tools and MCP tool resources, including their headers, are cleared.
+    /// Replaces the agent's entire tool list with the discovered MCP definitions. When no MCP servers are found,
+    /// all tools and the previous MCP resources, including their headers, are cleared.
     /// The MCP clients used to list the servers' tools are disposed before this method returns.
     /// </para>
     /// <para>
@@ -166,9 +166,9 @@ public class McpToolRegistrationService : IMcpToolRegistrationService
     /// per-audience tokens for V2 servers.
     /// </summary>
     /// <param name="agentInstanceId">Agent instance ID.</param>
-    /// <param name="authToken">Token for MCP server discovery through the tooling gateway, and the shared token for V1 servers.</param>
+    /// <param name="authToken">Token for tooling-gateway discovery. This token alone does not authenticate V1 or V2 MCP servers.</param>
     /// <param name="turnContext">Turn context for the request.</param>
-    /// <param name="userAuthorization">When provided together with <paramref name="authHandlerName"/>, enables per-audience token acquisition for V2 servers.</param>
+    /// <param name="userAuthorization">When supplied with <paramref name="authHandlerName"/>, enables agentic token acquisition for both V1 and V2 servers after configuration tokens are tried.</param>
     /// <param name="authHandlerName">Auth handler name used with <paramref name="userAuthorization"/>.</param>
     /// <returns>
     /// A tuple with an MCP tool definition for each MCP server whose tools were listed, and tool resources with the
@@ -209,10 +209,7 @@ public class McpToolRegistrationService : IMcpToolRegistrationService
         List<MCPServerConfig> servers;
         IReadOnlyDictionary<string, IReadOnlyList<McpClientTool>> toolsByServer;
 
-        // Select token provider:
-        //   Dev scenario  → EnvMcpTokenProvider reads per-server env vars (no OBO flow needed).
-        //   Production    → AgenticMcpTokenProvider performs OBO when auth objects are supplied;
-        //                   falls back to the V1 shared-token path when they are absent.
+        // Try configuration tokens first, then agentic tokens if both authorization arguments are supplied.
         IMcpTokenProvider tokenProvider =
          (userAuthorization is not null && authHandlerName is not null)
              ? new TokenProviderCollection(_logger,
@@ -272,8 +269,7 @@ public class McpToolRegistrationService : IMcpToolRegistrationService
             var resource = new MCPToolResource(server_label);
 
             // Set up authorization header.
-            // Prefer the per-server token injected by AttachPerAudienceTokensAsync (V2),
-            // fall back to the shared authToken for V1 servers.
+            // The default discovery service attaches a provider token for both V1 and V2 servers.
             var rawToken = server.Headers is not null &&
                            server.Headers.TryGetValue(Constants.Headers.Authorization, out var perServerHeader) &&
                            !string.IsNullOrWhiteSpace(perServerHeader)

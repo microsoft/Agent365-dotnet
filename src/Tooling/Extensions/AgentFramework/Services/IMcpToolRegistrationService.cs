@@ -30,7 +30,8 @@ public interface IMcpToolRegistrationService
     /// <param name="userAuthorization">User authorization information</param>
     /// <param name="authHandlerName">Authentication Handler Name for use with the UserAuthorization System</param>
     /// <param name="turnContext">Turn context for the current request</param>
-    /// <param name="authToken">Optional token for MCP server discovery through the tooling gateway.</param>
+    /// <param name="authToken">Token for tooling-gateway discovery. Pass it explicitly when using the gateway;
+    /// this method does not acquire it from <paramref name="userAuthorization"/>. Local manifest discovery does not need it.</param>
     /// <returns>A new <see cref="AIAgent"/> with <paramref name="initialTools"/> and the MCP tools that were found.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="chatClient"/> is <see langword="null"/>.</exception>
     /// <remarks>
@@ -61,7 +62,8 @@ public interface IMcpToolRegistrationService
     /// <param name="turnContext">Turn context for the current request</param>
     /// <param name="userAuthorization">User authorization information</param>
     /// <param name="authHandlerName">Authentication Handler Name for use with the UserAuthorization System</param>
-    /// <param name="authToken">Optional auth token to access the MCP servers.</param>
+    /// <param name="authToken">Token for tooling-gateway discovery. If omitted, the method can acquire it using
+    /// <paramref name="userAuthorization"/> and <paramref name="authHandlerName"/>.</param>
     /// <returns>List of AI Tools be added to an agent.</returns>
     /// <remarks>
     /// The MCP clients that serve the returned tools aren't disposed. To get tools for one turn and dispose their
