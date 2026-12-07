@@ -64,7 +64,7 @@ public class McpToolRegistrationService : IMcpToolRegistrationService
     /// <param name="agentInstanceId">The ID of the agent instance.</param>
     /// <param name="userAuthorization">User authorization information. Not used to acquire tokens by this method.</param>
     /// <param name="turnContext">Turn context for the current request.</param>
-    /// <param name="authToken">Optional token for MCP server discovery through the tooling gateway.</param>
+/// <param name="authToken">Token for tooling-gateway discovery. Pass it explicitly outside Development; this method does not acquire it, and a missing token is treated as no servers found, which clears the agent's tools. Local manifest discovery does not need it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="agentClient"/> is <see langword="null"/>.</exception>
     /// <exception cref="Azure.RequestFailedException">Azure AI Foundry rejected the agent update.</exception>
     /// <remarks>
