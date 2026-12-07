@@ -13,23 +13,36 @@ using System.Collections.Generic;
 using System.Threading;
 
 /// <summary>
-/// Provides methods for managing MCP tool server registrations (Semantic Kernel independent).
+/// Provides methods for registering the Agent 365 MCP servers configured for an agent with Azure AI Foundry persistent agents.
 /// </summary>
 public interface IMcpToolRegistrationService
 {
     /// <summary>
-    /// Loads/initializes configured MCP tool servers for the specified agent with full context.
+    /// Updates the Azure AI Foundry persistent agent for the current turn with the MCP servers configured for it.
     /// This is the primary method that customers should use in orchestrators with full authentication context.
     /// </summary>
     /// <param name="agentClient">The PersistentAgentsClient instance.</param>
     /// <param name="userAuthorization">User authorization context.</param>
     /// <param name="authHandlerName">Authentication Handler Name for use with the UserAuthorization System</param>
     /// <param name="turnContext">Turn context for the conversation.</param>
-    /// <param name="authToken">Optional auth token to access the MCP servers.</param>
+    /// <param name="authToken">
+    /// Optional token for MCP server discovery through the tooling gateway. When <see langword="null"/>, and
+    /// <paramref name="userAuthorization"/> and <paramref name="authHandlerName"/> are supplied, it's acquired through the agentic flow.
+    /// </param>
+    /// <returns>A task that completes when the agent is updated.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="agentClient"/> is <see langword="null"/>.</exception>
+    /// <exception cref="Azure.RequestFailedException">Azure AI Foundry rejected the agent update.</exception>
     /// <remarks>
-    /// Updates the agent's tools and tool resources to the MCP servers found by this call. When no MCP servers are found,
-    /// the agent's MCP tools and MCP tool resources, including their headers, are cleared.
-    /// The MCP clients used to list the servers' tools are disposed before this method returns.
+    /// <para>
+    /// The agent to update is identified by the agentic app ID of the activity's recipient
+    /// (<c>turnContext.Activity.Recipient.AgenticAppId</c>).
+    /// Replaces the entire tool list, including any non-MCP tools, with the discovered MCP definitions.
+    /// When no MCP servers are found, all tools and the previous MCP resources, including their headers, are cleared.
+    /// </para>
+    /// <para>
+    /// Azure AI Foundry calls the MCP servers itself, using the headers in the agent's MCP tool resources. The MCP clients
+    /// used to list the servers' tools are disposed before this method returns.
+    /// </para>
     /// </remarks>
     Task AddToolServersToAgentAsync(
         PersistentAgentsClient agentClient,
@@ -39,17 +52,27 @@ public interface IMcpToolRegistrationService
         string? authToken = null);
 
     /// <summary>
-    /// Get MCP tool definitions and resources asynchronously.
+    /// Gets the MCP tool definitions and tool resources for the MCP servers configured for an agent.
     /// </summary>
     /// <param name="agentInstanceId">Agent Instance Id for the agent.</param>
-    /// <param name="authToken">Auth token to access the MCP servers.</param>
+    /// <param name="authToken">Token for MCP server discovery through the tooling gateway.</param>
     /// <param name="turnContext">Turn context for the conversation.</param>
-    /// <returns>A tuple containing the list of MCP tool definitions and tool resources.</returns>
+    /// <returns>
+    /// A tuple with an MCP tool definition for each MCP server whose tools were listed, and tool resources with the
+    /// headers, including the <c>Authorization</c> header, that Azure AI Foundry sends to each server.
+    /// </returns>
     /// <remarks>
+    /// <para>
     /// <c>ToolResources</c> is <see langword="null"/> when no MCP servers are found. When you update an existing agent with
     /// the result, pass tool resources with an empty <c>Mcp</c> list instead of <see langword="null"/>: a <see langword="null"/>
     /// value is left out of the update request, so the agent keeps the MCP resources and headers set by an earlier update.
     /// The MCP clients used to list the servers' tools are disposed before this method returns.
+    /// </para>
+    /// <para>
+    /// MCP servers authenticate only with tokens from the <c>BEARER_TOKEN_&lt;SERVERNAME&gt;</c> or <c>BEARER_TOKEN</c>
+    /// environment variables. Servers without one, or whose tools can't be listed, are skipped and logged. To acquire
+    /// tokens through the agentic flow, use <see cref="AddToolServersToAgentAsync"/>.
+    /// </para>
     /// </remarks>
     Task<(IList<MCPToolDefinition> ToolDefinitions, ToolResources? ToolResources)> GetMcpToolDefinitionsAndResourcesAsync(
         string agentInstanceId,

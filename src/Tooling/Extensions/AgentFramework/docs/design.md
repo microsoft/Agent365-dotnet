@@ -111,68 +111,7 @@ public interface IMcpToolRegistrationService
 
 **Source**: [McpToolRegistrationService.cs](../Services/McpToolRegistrationService.cs)
 
-Implementation that creates new Agent instances with MCP tools.
-
-```csharp
-public class McpToolRegistrationService : IMcpToolRegistrationService
-{
-    private readonly IMcpToolServerConfigurationService _configService;
-    private readonly ILogger<McpToolRegistrationService> _logger;
-
-    public async Task<AIAgent> AddToolServersToAgent(
-        IChatClient chatClient,
-        string agentInstructions,
-        IList<AITool> initialTools,
-        string agentUserId,
-        UserAuthorization userAuthorization,
-        string authHandlerName,
-        ITurnContext turnContext,
-        string? authToken = null)
-    {
-        // Get MCP tools
-        var mcpTools = await GetMcpToolsAsync(
-            agentUserId, userAuthorization, authHandlerName, turnContext, authToken);
-
-        // Combine initial tools with MCP tools
-        var allTools = new List<AITool>(initialTools);
-        allTools.AddRange(mcpTools);
-
-        // Create new Agent with all tools
-        // Note: Agent Framework requires tools at creation time
-        return new AIAgent(chatClient, agentInstructions, allTools);
-    }
-
-    public async Task<IList<AITool>> GetMcpToolsAsync(
-        string agentUserId,
-        UserAuthorization userAuthorization,
-        string authHandlerName,
-        ITurnContext turnContext,
-        string? authToken = null)
-    {
-        // Get auth token if not provided
-        authToken ??= await GetAuthTokenAsync(userAuthorization, authHandlerName, turnContext);
-
-        // List available MCP servers
-        var servers = await _configService.ListToolServersAsync(agentUserId, authToken);
-
-        var tools = new List<AITool>();
-
-        foreach (var server in servers)
-        {
-            var mcpTools = await _configService.GetMcpClientToolsAsync(
-                turnContext, server, authToken, new ToolOptions());
-
-            // Convert MCP tools to AITool
-            foreach (var mcpTool in mcpTools)
-            {
-                tools.Add(ConvertToAITool(mcpTool, server, authToken));
-            }
-        }
-
-        return tools;
-    }
-}
-```
+`AddToolServersToAgent` passes the caller's discovery token to `EnumerateToolsFromServersAsync`, adds the resulting tools to the initial tools and creates a new agent. It does not delegate to `GetMcpToolsAsync` or acquire a gateway token. In contrast, `GetMcpToolsAsync` and `GetMcpToolSetAsync` can acquire a missing gateway token using the supplied authorization handler. All three use a separate token provider to connect to the MCP servers.
 
 ## Design Patterns
 
@@ -181,23 +120,7 @@ public class McpToolRegistrationService : IMcpToolRegistrationService
 Due to Agent Framework design, tools must be set at agent creation:
 
 ```csharp
-// Agent Framework tools are immutable after creation
-// Must create new agent instance when tools change
-
-public async Task<AIAgent> AddToolServersToAgent(
-    IChatClient chatClient,
-    string agentInstructions,
-    IList<AITool> initialTools,
-    ...)
-{
-    var mcpTools = await GetMcpToolsAsync(...);
-
-    // Combine all tools
-    var allTools = initialTools.Concat(mcpTools).ToList();
-
-    // Create NEW agent with complete tool set
-    return new AIAgent(chatClient, agentInstructions, allTools);
-}
+var agent = chatClient.AsAIAgent(instructions: agentInstructions, tools: [.. initialTools, .. mcpTools]);
 ```
 
 ### Adapter Pattern
@@ -250,8 +173,8 @@ Task<OperationResult> SendChatHistoryAsync(
 ┌─────────────────────────────┐
 │ McpToolRegistrationService  │
 │                             │
-│ 1. Get auth token           │
-│ 2. GetMcpToolsAsync()       │
+│ Use caller's gateway token  │
+│ Set up MCP token providers  │
 └──────────────┬──────────────┘
                │
                ▼
@@ -310,42 +233,7 @@ src/Tooling/Extensions/AgentFramework/
 
 ### Basic Agent with MCP Tools
 
-```csharp
-// Program.cs
-builder.Services.AddAgent365ToolingForAgentFramework(builder.Configuration);
-
-// In agent handler
-public class MyAgentHandler : IActivityHandler
-{
-    private readonly IMcpToolRegistrationService _toolService;
-
-    public async Task OnMessageActivityAsync(ITurnContext turnContext, CancellationToken ct)
-    {
-        // Create chat client
-        var chatClient = new AzureOpenAIChatClient(deployment, endpoint, credential);
-
-        // Initial tools (if any)
-        var initialTools = new List<AITool>
-        {
-            AIFunctionFactory.Create(GetWeather, "get_weather", "Get weather for a location")
-        };
-
-        // Create agent with MCP tools
-        var agent = await _toolService.AddToolServersToAgent(
-            chatClient,
-            "You are a helpful assistant with access to external tools.",
-            initialTools,
-            turnContext.Activity.From.Id,
-            _userAuth,
-            "default",
-            turnContext);
-
-        // Use agent
-        var response = await agent.InvokeAsync(turnContext.Activity.Text);
-        await turnContext.SendActivityAsync(response, cancellationToken: ct);
-    }
-}
-```
+See the [package README](../README.md#tools-without-a-lifetime) for a complete `AddToolServersToAgent` call with an explicit gateway discovery token.
 
 ### Getting Tools for One Turn
 

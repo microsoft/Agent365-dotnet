@@ -75,6 +75,8 @@ Applications register handlers through extension methods such as `OnAgenticEmail
 
 `IMcpToolServerConfigurationService` abstracts discovery and configuration. `McpToolServerConfigurationService` implements it, using `MCPServerConfig` to describe server endpoints and authentication details. Framework-specific extensions register discovered MCP tools with their orchestrator.
 
+Each MCP tool calls its server through an MCP client that sends the request headers, including the `Authorization` token, of the call that created it. Starting with 3.0.0, `GetMcpToolSetAsync` returns the tools of one turn together with their MCP clients as an `McpToolSet`. Disposing the tool set ends the clients' MCP sessions and closes their connections.
+
 ```mermaid
 sequenceDiagram
     participant Agent
@@ -82,14 +84,27 @@ sequenceDiagram
     participant Gateway as Tooling Gateway
     participant MCP as MCP server
     participant Framework
-    Agent->>Service: ListToolServersAsync
+    Agent->>Service: GetMcpToolSetAsync
     Service->>Gateway: Discover available servers
     Gateway-->>Service: Server configurations
-    Agent->>Service: GetMcpClientToolsAsync
     Service->>MCP: Connect and list tools
     MCP-->>Service: Tools
-    Service-->>Framework: Register framework-compatible tools
+    Service-->>Agent: McpToolSet (tools and MCP clients)
+    Agent->>Framework: Register tools for this turn
+    Framework->>MCP: Call tools
+    Agent->>Service: Dispose McpToolSet when the turn ends
+    Service->>MCP: End MCP sessions and close connections
 ```
+
+Each extension applies this lifetime in its framework's terms:
+
+| Extension | Per-turn lifetime |
+|---|---|
+| Agent Framework | `await using` the `McpToolSet` from `IMcpToolRegistrationService.GetMcpToolSetAsync`, and build the turn's `AIAgent` from it. |
+| Semantic Kernel | Call `AddToolServersToAgentAsync` on a per-turn `Kernel.Clone()` copy, and `RemoveToolServersAsync` on that copy in a `finally` block. |
+| Azure AI Foundry | Update the persistent agent before the turn's runs so Foundry calls MCP servers with this turn's headers. Use `AddToolServersToAgentAsync` for MCP-only agents or [preserve non-MCP tools in the update](../src/Tooling/Extensions/AzureAIFoundry/README.md#build-the-definitions-yourself). The extension disposes its discovery clients. |
+
+See each extension's README for examples.
 
 Tooling also supports sending chat history for threat protection. HTTP authentication and tenant/context headers remain part of the Tooling integration; applications can supply context from their chosen instrumentation without referencing the retired SDK packages.
 
@@ -107,4 +122,4 @@ dotnet format src\Microsoft.Agents.A365.Sdk.sln --verify-no-changes
 
 NuGet versions are centralized in `src/Directory.Packages.props`; package versions derive from git history through Nerdbank.GitVersioning. Common build properties enable nullable analysis, XML documentation, and warnings as errors.
 
-See [build documentation](../build/BUILD.md), [package setup](../src/PACKAGE-SETUP.md), and the generated [dependency diagram](../DEPENDENCIES.md). Historical changelog entries describe earlier releases, not the current package set.
+See [build documentation](../build/BUILD.md), [package setup](../src/PACKAGE-SETUP.md), and the generated [dependency diagram](../DEPENDENCIES.md). Historical changelog entries describe earlier releases, not the current package set. For how to get help, see [SUPPORT.md](../SUPPORT.md).

@@ -40,7 +40,7 @@ namespace Microsoft.Agents.A365.Tooling.Extensions.SemanticKernel.Services
         private readonly IConfiguration _configuration;
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="IMcpToolRegistrationService"/> class.
+        /// Initializes a new instance of the <see cref="McpToolRegistrationService"/> class.
         /// </summary>
         /// <param name="logger">Logger instance for logging.</param>
         /// <param name="serviceProvider">Service provider.</param>

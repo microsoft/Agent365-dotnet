@@ -18,17 +18,24 @@ namespace Microsoft.Agents.A365.Tooling.Extensions.SemanticKernel.Services
     public interface IMcpToolRegistrationService
     {
         /// <summary>
-        /// Adds the A365 MCP Tool Servers
+        /// Adds the MCP tools of the Agent 365 MCP servers configured for the agent to <paramref name="kernel"/>, as one plugin per MCP server.
         /// </summary>
         /// <param name="kernel">The kernel to which the tools will be added.</param>
         /// <param name="userAuthorization">Agents SDK UserAuthorization System</param>
         /// <param name="authHandlerName">Authentication Handler Name for use with the UserAuthorization System</param>
-        /// <param name="turnContext"></param>
-        /// <param name="authToken">Auth token to access the MCP servers</param>
-        /// <returns>Returns a new object of the kernel</returns>
-        /// <exception cref="ArgumentNullException"></exception>
+        /// <param name="turnContext">The turn context for the current request.</param>
+        /// <param name="authToken">
+        /// Optional token for MCP server discovery through the tooling gateway. When <see langword="null"/>, and
+        /// <paramref name="userAuthorization"/> and <paramref name="authHandlerName"/> are supplied, it's acquired through the agentic flow.
+        /// </param>
+        /// <returns>A task that completes when the MCP plugins are added to <paramref name="kernel"/>.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="kernel"/> is <see langword="null"/>.</exception>
         /// <exception cref="InvalidOperationException">
         /// Another <see cref="AddToolServersToAgentAsync"/> or <see cref="RemoveToolServersAsync"/> call for <paramref name="kernel"/> is in progress.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        /// A plugin that the caller added to <paramref name="kernel"/> has the same name as an MCP server. The plugins added by this
+        /// call are removed and their MCP clients are disposed before the exception is thrown.
         /// </exception>
         /// <remarks>
         /// <para>
@@ -41,6 +48,25 @@ namespace Microsoft.Agents.A365.Tooling.Extensions.SemanticKernel.Services
         /// Register tools for each turn, and call <see cref="RemoveToolServersAsync"/> when the turn ends, for example in a
         /// <c>finally</c> block. A common pattern is to clone a base kernel for each message, register the tools on the copy,
         /// run the turn, and then remove the tools from the copy. Turns that run concurrently must each use their own kernel.
+        /// </para>
+        /// <code>
+        /// var kernel = baseKernel.Clone();
+        /// try
+        /// {
+        ///     await toolService.AddToolServersToAgentAsync(kernel, userAuthorization, authHandlerName, turnContext);
+        ///     // Run the turn with this kernel.
+        /// }
+        /// finally
+        /// {
+        ///     await toolService.RemoveToolServersAsync(kernel);
+        /// }
+        /// </code>
+        /// <para>
+        /// MCP servers authenticate with tokens from the <c>BEARER_TOKEN_&lt;SERVERNAME&gt;</c> or <c>BEARER_TOKEN</c> environment
+        /// variables first, then, when <paramref name="userAuthorization"/> and <paramref name="authHandlerName"/> are supplied,
+        /// with tokens acquired through the agentic flow. Servers whose token can't be acquired, or whose tools can't be listed,
+        /// are skipped and logged. MCP tools whose name, combined with the MCP server name and a separator, is longer than
+        /// 64 characters are left out.
         /// </para>
         /// <para>
         /// Use the MCP functions only through the plugins that this method adds. Don't copy them into other plugins or kernels:
