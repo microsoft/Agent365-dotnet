@@ -25,7 +25,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddMcpServices();
 ```
 
-`AddMcpServices()` registers:
+`AddHttpClient()` supplies the required `IHttpClientFactory`. `AddMcpServices()` registers the two scoped services:
 - `IMcpToolServerConfigurationService` → `McpToolServerConfigurationService` (scoped)
 - `IMcpToolRegistrationService` → `McpToolRegistrationService` (scoped)
 
@@ -101,7 +101,7 @@ Keep any resources your non-MCP tools require, such as file search vector stores
 1. The `BEARER_TOKEN_<SERVERNAME>` or `BEARER_TOKEN` environment variables (or other configuration keys with those names), in any environment.
 2. When `UserAuthorization` and `authHandlerName` are supplied, the agentic OBO flow. V1 servers receive the shared ATG-scoped token; V2 servers (with their own `audience`) receive an audience-scoped token.
 
-MCP servers without a token are skipped and logged. The synchronous `AddToolServersToAgent` uses only the environment variables.
+MCP servers without a token are skipped and logged. The synchronous `AddToolServersToAgent` uses configuration tokens for **server access**. For **gateway discovery** outside `Development`, pass its `authToken` explicitly; it does not acquire one from `userAuthorization`. A missing or rejected gateway token can turn discovery into an empty result and clear the agent's entire tool list during the update.
 
 ## Environment Variables
 

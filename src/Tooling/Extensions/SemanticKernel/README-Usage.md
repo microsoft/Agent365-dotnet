@@ -6,14 +6,13 @@ Version 3.0.0 and later target `net10.0` only.
 
 ## Service registration
 
-`AddMcpServices()` registers `IMcpToolServerConfigurationService` and `IMcpToolRegistrationService` as scoped services. They also need logging, `IConfiguration`, and `IHttpClientFactory`. ASP.NET Core hosts provide logging and configuration; register the HTTP client factory yourself:
+The Semantic Kernel extension's `AddMcpServices()` calls `AddHttpClient()` and registers `IMcpToolServerConfigurationService` and `IMcpToolRegistrationService` as scoped services. ASP.NET Core hosts already provide logging and `IConfiguration`:
 
 ```csharp
 using Microsoft.Agents.A365.Tooling.Extensions.SemanticKernel.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddHttpClient();
 builder.Services.AddMcpServices();
 ```
 
@@ -86,7 +85,7 @@ In this mode, tokens usually come from the `BEARER_TOKEN_<SERVERNAME>` or `BEARE
 | Symptom | Cause and fix |
 |---|---|
 | No MCP tools are returned | No token was found for the servers. Pass `UserAuthorization` and the auth handler name, or set `BEARER_TOKEN_<SERVERNAME>` / `BEARER_TOKEN`. Servers without a token are skipped and logged as warnings. |
-| `Unable to resolve service for type 'System.Net.Http.IHttpClientFactory'` | Call `services.AddHttpClient()`. |
+| `Unable to resolve service for type 'System.Net.Http.IHttpClientFactory'` | Use the Semantic Kernel extension's `AddMcpServices()`. If you register the services manually instead, call `AddHttpClient()` too. |
 | `ToolingManifest.json not found` in the logs | In `Development`, the manifest isn't in the output directory. |
 | `InvalidOperationException` about a call in progress | Two turns used the same kernel at the same time. Give each turn its own `Kernel.Clone()` copy. |
 | A server's tools are missing | Its tools couldn't be listed. The error is logged with the server name and URL, and the other servers' tools are still returned. |

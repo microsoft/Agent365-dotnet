@@ -59,7 +59,7 @@ Each MCP tool calls its server through an MCP client that sends the request head
 |---|---|
 | Agent Framework | `await using` the `McpToolSet` returned by `GetMcpToolSetAsync`, and build the turn's agent from it. |
 | Semantic Kernel | Call `AddToolServersToAgentAsync` on a `Kernel.Clone()` copy for the turn, and call `RemoveToolServersAsync` on that copy when the turn ends. |
-| Azure AI Foundry | No action needed: the MCP clients are disposed once the tool definitions and resources are built, because Azure AI Foundry calls the MCP servers itself. |
+| Azure AI Foundry | Refresh the persistent agent's MCP resources **before the turn's runs**: Foundry uses the `Authorization` headers saved on the agent. For an MCP-only agent, call `AddToolServersToAgentAsync`; for a mixed tool list, [update the definitions and resources together](Extensions/AzureAIFoundry/README.md#build-the-definitions-yourself). The extension disposes its discovery clients. |
 
 ## Support
 

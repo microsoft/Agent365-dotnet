@@ -36,7 +36,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddMcpServices();
 ```
 
-`AddMcpServices()` registers:
+`AddHttpClient()` supplies the required `IHttpClientFactory`. `AddMcpServices()` registers the two scoped services:
 - `IMcpToolServerConfigurationService` → `McpToolServerConfigurationService` (scoped)
 - `IMcpToolRegistrationService` → `McpToolRegistrationService` (scoped)
 

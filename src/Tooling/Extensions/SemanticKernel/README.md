@@ -23,7 +23,7 @@ using Microsoft.Agents.A365.Tooling.Extensions.SemanticKernel.Extensions;
 builder.Services.AddMcpServices();
 ```
 
-`AddMcpServices()` registers:
+The Semantic Kernel extension's `AddMcpServices()` calls `AddHttpClient()` to provide `IHttpClientFactory` and registers these scoped services:
 - `IMcpToolServerConfigurationService` → `McpToolServerConfigurationService` (scoped)
 - `IMcpToolRegistrationService` → `McpToolRegistrationService` (scoped)
 

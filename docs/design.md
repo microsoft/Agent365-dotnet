@@ -102,7 +102,7 @@ Each extension applies this lifetime in its framework's terms:
 |---|---|
 | Agent Framework | `await using` the `McpToolSet` from `IMcpToolRegistrationService.GetMcpToolSetAsync`, and build the turn's `AIAgent` from it. |
 | Semantic Kernel | Call `AddToolServersToAgentAsync` on a per-turn `Kernel.Clone()` copy, and `RemoveToolServersAsync` on that copy in a `finally` block. |
-| Azure AI Foundry | `AddToolServersToAgentAsync` and `GetMcpToolDefinitionsAndResourcesAsync` dispose the MCP clients once the tool definitions and resources are built; Azure AI Foundry calls the MCP servers itself. |
+| Azure AI Foundry | Update the persistent agent before the turn's runs so Foundry calls MCP servers with this turn's headers. Use `AddToolServersToAgentAsync` for MCP-only agents or [preserve non-MCP tools in the update](../src/Tooling/Extensions/AzureAIFoundry/README.md#build-the-definitions-yourself). The extension disposes its discovery clients. |
 
 See each extension's README for examples.
 

@@ -26,7 +26,7 @@ Register a `PersistentAgentsClient` for your Azure AI Foundry project too, for e
 | Method | What it does |
 |---|---|
 | `AddToolServersToAgentAsync(agentClient, userAuthorization, authHandlerName, turnContext, authToken)` | Updates the persistent agent identified by `turnContext.Activity.Recipient.AgenticAppId`. Acquires MCP server tokens from environment variables, then through the agentic flow. |
-| `AddToolServersToAgent(agentClient, agentInstanceId, userAuthorization, turnContext, authToken)` | Synchronous. Updates the agent with the ID you pass. Uses only environment variable tokens. |
+| `AddToolServersToAgent(agentClient, agentInstanceId, userAuthorization, turnContext, authToken)` | Synchronous. Outside `Development`, pass a valid gateway `authToken`; this method does not acquire it from `userAuthorization`. If discovery fails, the update sends an empty tool list and clears the agent's tools. Server authentication uses configuration tokens only. |
 | `GetMcpToolDefinitionsAndResourcesAsync(agentInstanceId, authToken, turnContext)` | Returns the MCP tool definitions and tool resources without updating an agent. Uses only environment variable tokens. |
 
 Each MCP tool definition uses the MCP server name without a leading `mcp_` as its server label. Each tool resource sets the `Authorization` and `User-Agent` headers that Azure AI Foundry sends to the server, and doesn't require approval for tool calls.
@@ -91,7 +91,8 @@ In this mode, tokens usually come from the `BEARER_TOKEN_<SERVERNAME>` or `BEARE
 
 | Symptom | Cause and fix |
 |---|---|
-| No MCP tools are returned | No token was found for the servers. Pass `UserAuthorization` and the auth handler name, or set `BEARER_TOKEN_<SERVERNAME>` / `BEARER_TOKEN`. Servers without a token are skipped and logged as warnings. |
+| Discovery failed and an update cleared the agent's tools | Check the gateway discovery logs and token before retrying. Outside `Development`, the synchronous update requires an explicit `authToken`; the async update can acquire one with `userAuthorization` and `authHandlerName`. `BEARER_TOKEN` does not authenticate gateway discovery. |
+| Discovery succeeded but servers were skipped for lack of a token | Set `BEARER_TOKEN_<SERVERNAME>` or `BEARER_TOKEN` for server access. The async update can also use agentic authorization; the synchronous update cannot. |
 | `Unable to resolve service for type 'System.Net.Http.IHttpClientFactory'` | Call `services.AddHttpClient()`. |
 | `ToolingManifest.json not found` in the logs | In `Development`, the manifest isn't in the output directory. |
 | A server's tools are missing | Its tools couldn't be listed. The error is logged with the server name and URL, and the other servers' tools are still returned. |
