@@ -2,6 +2,8 @@
 
 The SDK uses central dependency versions and traversal builds for Notifications, Runtime, and Tooling. Observability is no longer built here; see the [migration guide](../docs/observability-migration.md).
 
+Building requires the .NET 10 SDK (10.0.100 or later, as set in `src/global.json`). All packages target `net10.0`, and tests run on the .NET 10 runtime.
+
 ## Build files
 
 | File | Purpose |

@@ -28,15 +28,28 @@ Please help improve the Microsoft Agent 365 SDK and CLI by taking our survey: [A
 
 This project is currently in active development. Packages are published to NuGet as they become available.
 
+This branch documents the v3 SDK. It requires .NET 10, retires the Observability packages, and changes how MCP tool clients are disposed. See [CHANGELOG.md](CHANGELOG.md) for breaking changes and migration steps. The per-turn Tooling examples require a build that includes [the MCP lifetime changes](https://github.com/microsoft/Agent365-dotnet/pull/281); the `3.0.0-preview.1` Tooling packages do not include them.
+
 ### Public NuGet feed
 
-The best way to consume this SDK is via our NuGet packages found here: [nuget.org](https://www.nuget.org/packages?q=Microsoft.Agents.A365). All packages begin with **Microsoft.Agents.A365**.
+See [nuget.org](https://www.nuget.org/packages?q=Microsoft.Agents.A365) for published versions. To install a preview, specify its exact version; an unversioned install selects the latest stable package. This repository builds six v3 packages:
+
+| Package | Purpose |
+|---|---|
+| [Microsoft.Agents.A365.Notifications](src/Notification/Microsoft.Agents.A365.Notifications/README.md) | Microsoft 365 notification handling (email, Word, Excel, PowerPoint, and lifecycle events) |
+| [Microsoft.Agents.A365.Runtime](src/Runtime/Core/README.md) | Tenant context, authorization, and operation results |
+| [Microsoft.Agents.A365.Tooling](src/Tooling/Core/README.md) | MCP server discovery and MCP tool lifetime |
+| [Microsoft.Agents.A365.Tooling.Extensions.AgentFramework](src/Tooling/Extensions/AgentFramework/README.md) | MCP tools for Microsoft Agent Framework agents |
+| [Microsoft.Agents.A365.Tooling.Extensions.SemanticKernel](src/Tooling/Extensions/SemanticKernel/README.md) | MCP tools as Semantic Kernel plugins |
+| [Microsoft.Agents.A365.Tooling.Extensions.AzureAIFoundry](src/Tooling/Extensions/AzureAIFoundry/README.md) | MCP tools for Azure AI Foundry persistent agents |
+
+All packages target `net10.0` only. Applications that use them must target `net10.0` or later and run on the .NET 10 runtime.
 
 ## Working with this codebase
 
 ### Prerequisites
 
-- .NET 10.0 SDK or later
+- .NET 10 SDK (10.0.100 or later; the minimum is set in `src/global.json`). Tests run on the .NET 10 runtime, which the SDK includes.
 - Visual Studio 2026 (recommended; required to target `net10.0` in Visual Studio) or Visual Studio Code
 - Git
 
@@ -65,13 +78,13 @@ For more detailed build instructions, see the [build documentation](build/BUILD.
 
 ## Project Structure
 
-- **src/DevTools**: Microsoft Agent 365 Developer Tools - Development tools and code analyzers
 - **src/Notification**: Microsoft Agent 365 Notifications - Agent notification services and models
-- **src/Runtime**: Microsoft Agent 365 Runtime - Core runtime utilities and extensions
-  - Core: Core runtime functionality
-  - Extensions: Runtime extensions for various AI frameworks
+- **src/Runtime**: Microsoft Agent 365 Runtime - Core runtime utilities (tenant context, authorization, operation results)
 - **src/Tooling**: Microsoft Agent 365 Tooling - Agent tooling and MCP integration
+  - Core: MCP server discovery and configuration
+  - Extensions: MCP tool registration for Agent Framework, Semantic Kernel, and Azure AI Foundry
 - **src/Tests**: Unit and integration tests
+- **docs**: Design documentation and the [Observability migration guide](docs/observability-migration.md)
 
 ## Support
 
